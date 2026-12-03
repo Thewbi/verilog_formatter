@@ -59,11 +59,11 @@ public class ModuleInstantiationASTNode extends ModuleBaseASTNode {
             }
         }
 
-        // // all children
-        // // stringBuilder.append("children: ").append("\n");
-        // for (ASTNode child : children) {
-        //     child.printRecursive(stringBuilder, indent + 1);
-        // }
+        // all children
+        // stringBuilder.append("children: ").append("\n");
+        for (ASTNode child : children) {
+            child.printRecursive(stringBuilder, indent + 1);
+        }
     }
 
 }

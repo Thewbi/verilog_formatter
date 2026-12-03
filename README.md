@@ -19,12 +19,12 @@ A potential fix is to insert permanently:
 @header {
     package <ADD_PACKET_NAME_HERE>;
 }
-´´´
+```
 
 into the lexer and/or parser .g4 files.
 Sometimes this causes a missing package decleration to be added.
 Sometimes the generator adds the package declaration automatically and you end
-up with two package declarations. Try around a bit until the system starts to work 
+up with two package declarations. Try around a bit until the system starts to work
 as expected.
 
 ## System Verilog Search Rules
@@ -38,9 +38,9 @@ From a designer’s point of view, a wildcard import simply adds the
 package to the search rules / search path for an identifier but it does
 not import all objects!
 
-Software tools will
-search for local declarations first (following Verilog search rules for
-within a module), and then search in any packages that were
+Software tools will search for local declarations first
+(following Verilog search rules for within a module),
+and then search in any packages that were
 imported using a wildcard. Finally, tools will search in SystemVer-
 ilog’s $unit declaration space. The $unit space is discussed in
 section 2.2 on page 14 of this chapter.
@@ -79,6 +79,17 @@ all details of the grammar in fine detail. The AST is a condensed version that
 describes the language elements in broad terms but not their structure in the
 grammar in all detail including each individual syntax token required. Syntactic
 detail is left out of the AST.
+
+## Debugging
+
+Paste the parser and lexer into antlrlab (http://lab.antlr.org/)
+(if the page is up and you have internet access).
+
+src\main\antlr4\verilog\VerilogLexer.g4
+
+src\main\antlr4\verilog\VerilogParser.g4
+
+Start Rule is: source_text
 
 ## Preprocessor
 

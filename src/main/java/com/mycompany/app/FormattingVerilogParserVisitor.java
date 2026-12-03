@@ -415,6 +415,10 @@ public class FormattingVerilogParserVisitor extends VerilogParserBaseVisitor<Str
         return visitChildren(ctx);
     }
 
+    // Util
+    //
+    //
+
     public String visitTerminal(TerminalNode node) {
 
         if (node.getSymbol().getType() == VerilogLexer.LINE_COMMENT) {

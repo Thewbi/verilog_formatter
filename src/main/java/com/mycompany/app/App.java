@@ -69,8 +69,13 @@ public class App {
         //String file = "src/test/resources/verilog_samples/fetch_stage.v";
 
         //String file = "src/test/resources/verilog_samples/scratchpad.v";
-        String file = "src/test/resources/verilog_samples/uart_top_2.v";
+        //String file = "src/test/resources/verilog_samples/uart_top_2.v";
         //String file = "src/test/resources/verilog_samples/concatenation.v";
+
+        // String file = "src/test/resources/verilog_samples/wb_slave_nop.v";
+
+        String file = "src/test/resources/verilog_samples/chip_inventor/ALU.v";
+        //String file = "src/test/resources/verilog_samples/chip_inventor/FullAdder.v";
 
         // String file =
         // "src/test/resources/verilog_samples/if_else_without_begin_end_without_else.v";
@@ -216,11 +221,19 @@ public class App {
             System.out.println("AST Output Traversal done.");
             System.out.println("");
 
-            StringBuilder stringBuilder = new StringBuilder();
-            astVerilogParserListener.currentNode.printRecursive(stringBuilder, 0);
+            // StringBuilder stringBuilder = new StringBuilder();
+            // astVerilogParserListener.currentNode.printRecursive(stringBuilder, 0);
+            // System.out.println(stringBuilder.toString());
 
-            System.out.println(stringBuilder.toString());
+            for (ModuleDeclaractionASTNode moduleDeclaration
+                : astVerilogParserListener.moduleDeclarations)
+            {
+                StringBuilder stringBuilder = new StringBuilder();
+                moduleDeclaration.printRecursive(stringBuilder, 0);
+                System.out.println(stringBuilder.toString());
+            }
 
+            // ASSERT
             if (!astVerilogParserListener.expressionStack.empty()) {
                 throw new RuntimeException("ExpressionStack not empty!");
             }

@@ -15,15 +15,13 @@ public class ModuleDeclaractionASTNode extends ModuleBaseASTNode {
 
     public List<ParameterAssignmentASTNode> parameterAssignments = new ArrayList<>();
 
-    // public List<NetDeclarationASTNode> netDeclarations = new ArrayList<>();
-
     public void printRecursive(StringBuilder stringBuilder, int indent) {
 
         // indent and name
         for (int i = 0; i < indent; i++) {
             stringBuilder.append("  ");
         }
-        stringBuilder.append("ModuleInstantiation: ").append(name).append("\n");
+        stringBuilder.append("ModuleDeclaration: ").append(name).append("\n");
 
         // indent and ports
         if (ports.size() > 0) {

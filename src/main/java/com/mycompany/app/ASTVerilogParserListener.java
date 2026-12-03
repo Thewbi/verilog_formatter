@@ -1,5 +1,7 @@
 package com.mycompany.app;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Stack;
 
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -13,6 +15,8 @@ import com.mycompany.app.ast.ConcatenationExpressionStatementASTNode;
 import com.mycompany.app.ast.ConditionalStatementASTNode;
 import com.mycompany.app.ast.DataTypeASTNode;
 import com.mycompany.app.ast.ExpressionStatementASTNode;
+import com.mycompany.app.ast.GateInstantiationASTNode;
+import com.mycompany.app.ast.GateType;
 import com.mycompany.app.ast.IfStatementASTNode;
 import com.mycompany.app.ast.ModuleDeclaractionASTNode;
 import com.mycompany.app.ast.ModuleInstantiationASTNode;
@@ -38,6 +42,8 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
 
     public Stack<ExpressionStatementASTNode> expressionStack = new Stack<>();
 
+    public List<ModuleDeclaractionASTNode> moduleDeclarations = new ArrayList<>();
+
     //
     // Module Declaration
     //
@@ -51,6 +57,11 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
         moduleDeclaractionASTNode.name = ctx.getChild(1).getText();
 
         currentNode = moduleDeclaractionASTNode;
+    }
+
+    @Override
+    public void exitModule_declaration(VerilogParser.Module_declarationContext ctx) {
+        moduleDeclarations.add((ModuleDeclaractionASTNode) currentNode);
     }
 
     /**
@@ -467,7 +478,7 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
 
     /**
      * Complex Example (net declaration initialized with concatenation):
-     * 
+     *
      * <pre>
      * wire [ DATA_NUM * 8 - 1 : 0 ] send_data = { "Tang Nano 20K", 16'h0d0a };
      * </pre>
@@ -476,7 +487,7 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
     public void exitNet_declaration(VerilogParser.Net_declarationContext ctx) {
 
         NetDeclarationASTNode currentNodeAsNetDeclarationASTNode = ((NetDeclarationASTNode) currentNode);
-        
+
         // expecting concatenation value as initialization value
         if (!expressionStack.empty()) {
 
@@ -484,7 +495,7 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
             if (temp instanceof ConcatenationExpressionStatementASTNode) {
 
                 ConcatenationExpressionStatementASTNode concatenationExpressionStatementASTNode = (ConcatenationExpressionStatementASTNode) expressionStackPop();
-                
+
                 // add expression into the expression property
                 currentNodeAsNetDeclarationASTNode.expression = concatenationExpressionStatementASTNode;
 
@@ -497,7 +508,7 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
             if (temp instanceof RangeExpressionASTNode) {
 
                 temp = expressionStackPop();
-                
+
                 currentNodeAsNetDeclarationASTNode.dataType = new DataTypeASTNode();
                 currentNodeAsNetDeclarationASTNode.dataType.value = "wire";
                 currentNodeAsNetDeclarationASTNode.dataType.rangeExpression = temp;
@@ -746,14 +757,14 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
     }
 
     @Override public void enterSimple_identifier(VerilogParser.Simple_identifierContext ctx) { }
-	@Override public void exitSimple_identifier(VerilogParser.Simple_identifierContext ctx) { 
+	@Override public void exitSimple_identifier(VerilogParser.Simple_identifierContext ctx) {
 
         if (currentNode instanceof NetDeclarationASTNode) {
             NetDeclarationASTNode netDeclarationASTNode = (NetDeclarationASTNode) currentNode;
             netDeclarationASTNode.identifiers = ctx.getText();
         }
     }
-	
+
 
     @Override
     public void exitNumber(VerilogParser.NumberContext ctx) {
@@ -1044,6 +1055,96 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
         }
     }
 
+    // gate instantiation
+    //
+    // // basic gate instantiations.
+    // and a1(OUT, IN1, IN2);
+    // nand na1(OUT, IN1, IN2);
+    // or or1(OUT, IN1, IN2);
+    // nor nor1(OUT, IN1, IN2);
+    // xor x1(OUT, IN1, IN2);
+    // xnor nx1(OUT, IN1, IN2);
+    //
+    // // More than two inputs;
+    // nand na1_3inp(OUT, IN1, IN2, IN3);
+    //
+    // // gate instantiation without instance name
+    // and (OUT, IN1, IN2); // legal gate instantiation
+    //
+
+    @Override
+    public void enterGate_instantiation(VerilogParser.Gate_instantiationContext ctx) {
+        //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
+        //System.out.println("ExpressionStack: " + expressionStack);
+
+        GateInstantiationASTNode astNode = new GateInstantiationASTNode();
+        astNode.ctx = ctx;
+        astNode.value = "gate_instantiation";
+
+        // connect parent and child
+        currentNode.children.add(astNode);
+        astNode.parent = currentNode;
+
+        // descend - make new node current
+        currentNode = astNode;
+    }
+
+	@Override
+    public void exitGate_instantiation(VerilogParser.Gate_instantiationContext ctx) {
+        //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
+        //System.out.println("ExpressionStack: " + expressionStack);
+
+        // ascend
+        currentNode = currentNode.parent;
+    }
+
+    @Override
+    public void enterN_input_gatetype(VerilogParser.N_input_gatetypeContext ctx) {
+        //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
+    }
+	@Override
+    public void exitN_input_gatetype(VerilogParser.N_input_gatetypeContext ctx) {
+        //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
+        //System.out.println("ExpressionStack: " + expressionStack);
+
+        // verilog allows/supports a fixed set of gates to be instantiated
+        GateType gateType = GateType.fromString(ctx.getText());
+        ((GateInstantiationASTNode) currentNode).gateType = gateType;
+    }
+
+    @Override
+    public void enterN_input_gate_instance(VerilogParser.N_input_gate_instanceContext ctx) {
+        //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
+    }
+	@Override public void exitN_input_gate_instance(VerilogParser.N_input_gate_instanceContext ctx) {
+        //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
+        //System.out.println("ExpressionStack: " + expressionStack);
+
+        // erase opening closing bracket, separating commas
+        int inputCount = (ctx.children.size() / 2);
+
+        // and erase the one output port
+        inputCount = inputCount - 1;
+
+        ((GateInstantiationASTNode) currentNode).inputCount = inputCount;
+
+        List<ExpressionStatementASTNode> inverter = new ArrayList<>();
+
+        // parameter are contained in inverse order on the stack
+        for (int i = 0; i < inputCount; i++) {
+            inverter.add(expressionStack.pop());
+        }
+        // invert
+        for (int i = inputCount-1; i >= 0; i--) {
+            ((GateInstantiationASTNode) currentNode).inputPorts.add(inverter.get(i));
+        }
+
+        // the output port is contained on the stack last
+        ((GateInstantiationASTNode) currentNode).outputPort = expressionStack.pop();
+
+        System.out.println("ExpressionStack: " + expressionStack);
+    }
+
     @Override
     public void visitTerminal(TerminalNode node) {
 
@@ -1095,12 +1196,10 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
     }
 
     private void expressionStackPush(ExpressionStatementASTNode expressionStatementASTNode) {
-        
         // // DEBUG
         // StringBuilder stringBuilder = new StringBuilder();
         // expressionStatementASTNode.printRecursive(stringBuilder, 0);
         // System.out.println(stringBuilder);
-        
         expressionStack.push(expressionStatementASTNode);
     }
 
