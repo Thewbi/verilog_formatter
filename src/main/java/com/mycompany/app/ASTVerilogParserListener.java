@@ -44,6 +44,10 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
 
     public List<ModuleDeclaractionASTNode> moduleDeclarations = new ArrayList<>();
 
+    private List<RegisterExpressionASTNode> registerExpressionList = new ArrayList();
+
+    // private VariableDeclarationType variableDeclarationType = VariableDeclarationType.UNKNOWN;
+
     //
     // Module Declaration
     //
@@ -306,12 +310,38 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
 
     @Override
     public void enterReg_declaration(VerilogParser.Reg_declarationContext ctx) {
+        // all variables parsed after this will become registers because
+        // the type is set to REGISTER here!
+        // variableDeclarationType = VariableDeclarationType.REGISTER;
     }
 
     @Override
     public void exitReg_declaration(VerilogParser.Reg_declarationContext ctx) {
         // System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children:
         // " + ctx.children.size());
+
+        // reset type again
+        // variableDeclarationType = VariableDeclarationType.UNKNOWN;
+
+        RangeExpressionASTNode rangeExpressionASTNode = null;
+
+        if (!expressionStack.empty()) {
+
+            ExpressionStatementASTNode expressionStatementASTNode = expressionStackPop();
+
+            // range expression
+            rangeExpressionASTNode = (RangeExpressionASTNode) expressionStatementASTNode;
+        }
+
+        for (RegisterExpressionASTNode registerExpressionASTNode : registerExpressionList) {
+
+            registerExpressionASTNode.range = rangeExpressionASTNode;
+            currentNode.children.add(registerExpressionASTNode);
+        }
+
+        registerExpressionList.clear();
+
+        /*
 
         RegisterExpressionASTNode registerExpressionASTNode = new RegisterExpressionASTNode();
         String name = "UNKNOWN";
@@ -334,12 +364,60 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
 
                 // register name
                 name = ctx.getChild(2).getText();
+
             }
+            // else if (temp instanceof ExpressionStatementASTNode) {
+
+            //     ExpressionStatementASTNode expressionStatementASTNode = expressionStackPop();
+
+            //     // register name
+            //     name = ctx.getChild(2).getText();
+
+            // }
         }
 
         registerExpressionASTNode.value = name;
 
         currentNode.children.add(registerExpressionASTNode);
+         */
+    }
+
+    //example:
+    // ```
+    // module testbench();
+    //
+    // reg clk;
+    // reg clk_1, clk_2;
+    // reg clk = 0;
+    // reg clk_1 = 0, clk_2 = 1;
+    // reg [3:0] count;
+    // reg [3:0] count_1, count_2;
+    // reg [3:0] count = 1;
+    // reg [3:0] count_1 = 1, count_2 = 2;
+    //
+    // endmodule
+    // ```
+    @Override public void enterVariable_type(VerilogParser.Variable_typeContext ctx) { }
+
+	@Override public void exitVariable_type(VerilogParser.Variable_typeContext ctx) {
+        RegisterExpressionASTNode registerExpressionASTNode = new RegisterExpressionASTNode();
+        registerExpressionList.add(registerExpressionASTNode);
+
+        // name
+        registerExpressionASTNode.value = ctx.getChild(0).getText();
+
+        // initial value
+        if (ctx.getChildCount() > 1) {
+
+            ExpressionStatementASTNode initialValue = expressionStack.pop();
+
+            // registerExpressionASTNode.children.add(initialValue);
+
+            StringBuilder stringBuilder = new StringBuilder();
+            initialValue.printRecursive(stringBuilder, 0);
+
+            registerExpressionASTNode.value = stringBuilder.toString();
+        }
     }
 
     //

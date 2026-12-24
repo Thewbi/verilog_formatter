@@ -92,7 +92,7 @@ module_keyword
 
 // A.1.3 Module parameters and ports
 module_parameter_port_list
-    : '#' '(' (parameter_declaration new_line?) ( ',' parameter_declaration new_line? )* ')' new_line?
+    : '#' '(' ( line_comment | new_line )* (parameter_declaration new_line?) ( line_comment | new_line )* ( ',' ( line_comment | new_line )* parameter_declaration ( line_comment | new_line )* )* ')' ( line_comment | new_line )*
     ;
 
 list_of_port_declarations

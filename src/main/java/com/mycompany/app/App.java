@@ -15,6 +15,7 @@ import org.antlr.v4.runtime.tree.ParseTreeWalker;
 import com.mycompany.app.ast.ASTNode;
 import com.mycompany.app.ast.ModuleDeclaractionASTNode;
 import com.mycompany.app.ast.AssignmentASTNode;
+import com.mycompany.app.ast.ExpressionStatementASTNode;
 import com.mycompany.app.ast.PrimaryTfCallASTNode;
 import com.mycompany.app.ast.ProceduralTimingControlStatementASTNode;
 import com.mycompany.app.domain.ModuleDescriptor;
@@ -25,12 +26,13 @@ import simulation.EvaluationEvent;
 import simulation.Event;
 import simulation.Region;
 import simulation.TimeSlot;
-import verilog.VerilogLexer;
-import verilog.VerilogParser;
 
-// import systemverilog.sv2017Lexer;
-// import systemverilog.sv2017Parser;
-// import systemverilog.sv2017Parser.Source_textContext;
+// import verilog.VerilogLexer;
+// import verilog.VerilogParser;
+
+import systemverilog.sv2017Lexer;
+import systemverilog.sv2017Parser;
+import systemverilog.sv2017Parser.Source_textContext;
 
 /**
  * Created with:
@@ -51,47 +53,55 @@ public class App {
     private static final String INTERMEDIATE_FILE = "build/preprocessed.sv";
 
     public static void main(String[] args) throws IOException {
-        mainVerilog(args);
-        //mainSystemVerilog(args);
+        //mainVerilog(args);
+        mainSystemVerilog(args);
     }
 
     /**
      * This is the main() for the verilog parser
      */
-    public static void mainVerilog(String[] args) throws IOException {
+/* public static void mainVerilog(String[] args) throws IOException {
 
         System.out.println("Lexing ...");
 
-        //String file = "src/test/resources/verilog_samples/elvis_operator.v"; // test
-        //String file = "src/test/resources/verilog_samples/elvis_operator_simple.v";
+        // String file = "src/test/resources/verilog_samples/elvis_operator.v"; // test
+        // String file = "src/test/resources/verilog_samples/elvis_operator_simple.v";
 
-        //String file = "src/test/resources/verilog_samples/temporal_construct.v";
-        //String file = "src/test/resources/verilog_samples/fetch_stage.v";
+        // String file = "src/test/resources/verilog_samples/temporal_construct.v";
+        // String file = "src/test/resources/verilog_samples/fetch_stage.v";
 
-        //String file = "src/test/resources/verilog_samples/scratchpad.v";
-        //String file = "src/test/resources/verilog_samples/uart_top_2.v";
-        //String file = "src/test/resources/verilog_samples/concatenation.v";
+        // String file = "src/test/resources/verilog_samples/scratchpad.v";
+        // String file = "src/test/resources/verilog_samples/uart_top_2.v";
+        // String file = "src/test/resources/verilog_samples/concatenation.v";
 
         // String file = "src/test/resources/verilog_samples/wb_slave_nop.v";
 
-        String file = "src/test/resources/verilog_samples/chip_inventor/ALU.v";
-        //String file = "src/test/resources/verilog_samples/chip_inventor/FullAdder.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/ALU.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/FullAdder.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/4Bit_shift_register.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/4Bit_counter_register.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/FSM_output_logic.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/FSM_Control_And_Output_logic.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/up_counter.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/testbench_template.v";
+        // String file = "src/test/resources/verilog_samples/chip_inventor/testbench_up_counter.v";
+        String file = "src/test/resources/verilog_samples/chip_inventor/FIFO.v";
 
-        // String file =
-        // "src/test/resources/verilog_samples/if_else_without_begin_end_without_else.v";
+        // String file = "src/test/resources/verilog_samples/queue_chipmunk_logiv.sv";
 
-        //String file = "src/test/resources/verilog_samples/case_statement.v";
+        // String file = "src/test/resources/verilog_samples/if_else_without_begin_end_without_else.v";
+
+        // String file = "src/test/resources/verilog_samples/case_statement.v";
         // String file = "src/test/resources/verilog_samples/case_statement_simple.v";
-        //String file = "src/test/resources/verilog_samples/case_statement_without_begin_end.v";
+        // String file = "src/test/resources/verilog_samples/case_statement_without_begin_end.v";
 
-        // String file =
-        // "src/test/resources/verilog_samples/assignment_from_array_with_index.v";
+        // String file = "src/test/resources/verilog_samples/assignment_from_array_with_index.v";
 
         // String file = "src/test/resources/verilog_samples/command.v";
-        //String file = "src/test/resources/verilog_samples/module.v"; // very complex
+        // String file = "src/test/resources/verilog_samples/module.v"; // very complex
 
-        //String file = "src/test/resources/verilog_samples/if_procedural.v";
-        //String file = "src/test/resources/verilog_samples/if_large.v"; // todo: contains line break that cannot be parsed
+        // String file = "src/test/resources/verilog_samples/if_procedural.v";
+        // String file = "src/test/resources/verilog_samples/if_large.v"; // todo: contains line break that cannot be parsed
         // String file = "src/test/resources/verilog_samples/if_large_fixed.v";
         // String file = "src/test/resources/verilog_samples/if_without_else.v";
         // String file = "src/test/resources/verilog_samples/if_else_chain.v";
@@ -99,13 +109,10 @@ public class App {
         // String file = "src/test/resources/verilog_samples/if_else_chain_simple.v";
         // String file = "src/test/resources/verilog_samples/if_else_chain_nested_if.v";
         // String file = "src/test/resources/verilog_samples/if_else_if_else.v";
-        // String file =
-        // "src/test/resources/verilog_samples/if_continuous_assignment.v";
-        // String file =
-        // "src/test/resources/verilog_samples/if_continuous_assignment_extended.v";
-        // String file =
-        // "src/test/resources/verilog_samples/if_else_without_begin_end.v";
-        //String file = "src/test/resources/verilog_samples/very_large_if.v";
+        // String file = "src/test/resources/verilog_samples/if_continuous_assignment.v";
+        // String file = "src/test/resources/verilog_samples/if_continuous_assignment_extended.v";
+        // String file = "src/test/resources/verilog_samples/if_else_without_begin_end.v";
+        // String file = "src/test/resources/verilog_samples/very_large_if.v";
         // String file = "src/test/resources/verilog_samples/if_with_operators.v";
 
         // String file = "src/test/resources/verilog_samples/system_function_call.v";
@@ -115,29 +122,26 @@ public class App {
         // String file = "src/test/resources/verilog_samples/simple_module.v";
         // String file = "src/test/resources/verilog_samples/uart_top.v";
 
-        //String file = "src/test/resources/verilog_samples/module_declaration_with_locale_declarations.v"; // <--- broken, currently every parameter has to have the 'parameter' keyword!
+        // String file = "src/test/resources/verilog_samples/module_declaration_with_locale_declarations.v"; // <--- broken, currently every parameter has to have the 'parameter' keyword!
         // String file = "src/test/resources/verilog_samples/module_instantiation_with_parameters.v";
         // String file = "src/test/resources/verilog_samples/module_instantiation.v";
         // String file = "src/test/resources/verilog_samples/module_instantiation2.v";
-        //String file = "src/test/resources/verilog_samples/module_with_array_params.v";
-        //String file = "src/test/resources/verilog_samples/module_with_complex_params.v";
-        //String file = "src/test/resources/verilog_samples/module_with_explicit_declarations.v";
+        // String file = "src/test/resources/verilog_samples/module_with_array_params.v";
+        // String file = "src/test/resources/verilog_samples/module_with_complex_params.v";
+        // String file = "src/test/resources/verilog_samples/module_with_explicit_declarations.v";
         // String file = "src/test/resources/verilog_samples/module_with_parameters.v";
-        //String file = "src/test/resources/verilog_samples/module.v"; // <---------- fix grammar
+        // String file = "src/test/resources/verilog_samples/module.v"; // <---------- fix grammar
 
-        //String file = "src/test/resources/verilog_samples/initial_block.v"; // test
+        // String file = "src/test/resources/verilog_samples/initial_block.v"; // test
 
         // String file = "src/test/resources/system_verilog_samples/package.sv";
 
-        //String file = "src/test/resources/verilog_samples/range_usage.v"; // test
+        // String file = "src/test/resources/verilog_samples/range_usage.v"; // test
 
-        //String file = "src/test/resources/verilog_samples/yosys_rtlil_conversion_example.v";
-        //String file = "src/test/resources/verilog_samples/rv32i_alu.v";
+        // String file = "src/test/resources/verilog_samples/yosys_rtlil_conversion_example.v";
+        // String file = "src/test/resources/verilog_samples/rv32i_alu.v";
 
         System.out.println("File: \"" + file + "\"");
-
-
-
 
         //
         // Masking Preprocessor
@@ -148,9 +152,6 @@ public class App {
 
         MaskingPreprocessor maskingPreprocessor = new MaskingPreprocessor();
         maskingPreprocessor.process(new File(file), preprocessedFile);
-
-
-
 
         //final CharStream charStream = CharStreams.fromFileName(file);
         final CharStream charStream = CharStreams.fromFileName(INTERMEDIATE_FILE);
@@ -235,6 +236,19 @@ public class App {
 
             // ASSERT
             if (!astVerilogParserListener.expressionStack.empty()) {
+
+                System.out.println("------------------------------------------");
+
+                for (ExpressionStatementASTNode expr : astVerilogParserListener.expressionStack) {
+                    // System.out.println(expr);
+
+                    StringBuilder stringBuilder = new StringBuilder();
+                    expr.printRecursive(stringBuilder, 0);
+                    System.out.println(stringBuilder.toString());
+
+                    System.out.println("------------------------------------------");
+                }
+
                 throw new RuntimeException("ExpressionStack not empty!");
             }
         }
@@ -243,7 +257,7 @@ public class App {
         // SimpleVerilogParserVisitor();
         // formatterVisitor.visit(root);
     }
-/*
+ */
     public static void mainSystemVerilog(String[] args) throws IOException {
 
         System.out.println("Lexing ...");
@@ -322,12 +336,14 @@ public class App {
         // test
 
         // todo: expression is missing
-        String file = "src/test/resources/verilog_samples/module_with_array_parameters.v";
+        //String file = "src/test/resources/verilog_samples/module_with_array_parameters.v";
 
         // String file = "src/test/resources/system_verilog_samples/assign.sv"; // test
 
         // String file =
         // "src/test/resources/system_verilog_samples/module_with_local_variable.sv";
+
+        String file = "src/test/resources/system_verilog_samples/SDRAM_controller.sv";
 
         System.out.println("File: \"" + file + "\"");
 
@@ -358,7 +374,6 @@ public class App {
             rootASTNode.printRecursive(stringBuilder, 0);
 
             System.out.println(stringBuilder.toString());
-
         }
 
         boolean constructAST = false;
@@ -431,11 +446,13 @@ public class App {
             }
         }
     }
-*/
-    /*
+
+    /**/
     private static ASTNode parseSystemVerilogFileToAST(String file) throws IOException {
 
         final CharStream charStream = CharStreams.fromFileName(file);
+
+        System.out.println("Lexing ...");
 
         final sv2017Lexer lexer = new sv2017Lexer(charStream);
         lexer.removeErrorListeners();
@@ -455,8 +472,7 @@ public class App {
         // parse
         final Source_textContext root = parser.source_text();
 
-        boolean printParseTree = true;
-        //boolean printParseTree = false;
+        boolean printParseTree = !true;
         if (printParseTree) {
 
             System.out.println("Raw Output Traversal ...");
@@ -477,9 +493,11 @@ public class App {
         // Convert ParseTree to AST
         //
 
-        System.out.println("");
-        System.out.println("ParseTree -----------------------------");
-        System.out.println("");
+        //System.out.println("");
+        //System.out.println("ParseTree -----------------------------");
+        //System.out.println("");
+
+        System.out.println("ParseTree traversal ...");
 
         // SystemVerilogListener listener = new SystemVerilogListener();
         // DefaultStructuredTextListener listener = new DefaultStructuredTextListener();
@@ -496,7 +514,7 @@ public class App {
 
         return listener.currentNode;
     }
- */
+
     private static void executeTimeSlot(TimeSlot timeSlot) {
 
         execute_region(timeSlot.preponedRegion);

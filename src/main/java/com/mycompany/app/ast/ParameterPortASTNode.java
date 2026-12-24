@@ -22,8 +22,14 @@ public class ParameterPortASTNode extends ASTNode {
         }
         stringBuilder.append("target: ");
         target.printRecursive(stringBuilder, 0);
+
+        // indent and expression
+        for (int i = 0; i < indent + 1; i++) {
+            stringBuilder.append("  ");
+        }
         stringBuilder.append("expression: ");
         expression.printRecursive(stringBuilder, 0);
+
         stringBuilder.append("\n");
 
         // children

@@ -80,18 +80,6 @@ public class ASTSystemVerilogParserListener extends sv2017ParserBaseListener {
         currentNode = currentNode.parent;
     }
 
-    // @Override
-    // public void
-    // enterList_of_port_declarations(sv2017Parser.List_of_port_declarationsContext
-    // ctx) {
-    // }
-
-    // @Override
-    // public void
-    // exitList_of_port_declarations(sv2017Parser.List_of_port_declarationsContext
-    // ctx) {
-    // }
-
     @Override
     public void enterAnsi_port_declaration(sv2017Parser.Ansi_port_declarationContext ctx) {
 
@@ -131,6 +119,36 @@ public class ASTSystemVerilogParserListener extends sv2017ParserBaseListener {
         // sv2017Parser.Net_or_var_data_typeContext)) {
         // portASTNode.expression = expressionStack.pop();
         // }
+
+        // ascend
+        currentNode = currentNode.parent;
+    }
+
+    @Override
+    public void enterNonansi_port(sv2017Parser.Nonansi_portContext ctx) {
+
+        PortASTNode portASTNode = new PortASTNode();
+        portASTNode.ctx = ctx;
+        portASTNode.value = "port";
+
+        // port direction
+        portASTNode.portDirection = PortDirection.fromString(ctx.getChild(0).getText());
+
+        // connect parent and child
+        ((ModuleDeclaractionASTNode) currentNode).ports.add(portASTNode);
+        portASTNode.parent = currentNode;
+
+        // descend
+        currentNode = portASTNode;
+    }
+
+    @Override
+    public void exitNonansi_port(sv2017Parser.Nonansi_portContext ctx) {
+
+        PortASTNode portASTNode = (PortASTNode) currentNode;
+
+        // name
+        portASTNode.value = expressionStack.pop().value;
 
         // ascend
         currentNode = currentNode.parent;

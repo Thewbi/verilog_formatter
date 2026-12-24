@@ -85,9 +85,10 @@ detail is left out of the AST.
 Paste the parser and lexer into antlrlab (http://lab.antlr.org/)
 (if the page is up and you have internet access).
 
+```
 src\main\antlr4\verilog\VerilogLexer.g4
-
 src\main\antlr4\verilog\VerilogParser.g4
+```
 
 Start Rule is: source_text
 
@@ -99,7 +100,7 @@ language.
 
 Combining a structured language such as verilog and a preprocessor language is
 complicated. Therefor the grammar concentrates on verilog exclusively and assumes
-that the code has already be preprocessed and that on proprocessor statements
+that the code has already been preprocessed and that no proprocessor statements
 are ever seen by the verilog parser. It assumes that only pure verilog code is
 parsed.
 
@@ -128,7 +129,9 @@ There is a preprocessor antlr4 grammar: https://github.com/antlr/grammars-v4/blo
 
 Another type of problem is to format a verilog file. When formatting a file, the verilog code has to be processed in some way including the precompiler statements because the user expects the formatter to format the raw source code without resolving preprocessor statements first.
 
-In order to parse verilog including preprocessor statements and without integrating the preprocessor into the grammar, a special preprocessor is used. It will comment out all proprocessor statements.
+In order to parse verilog including preprocessor statements and without integrating the preprocessor into the grammar, a special preprocessor is used. It will comment out all preprocessor statements.
+
+This special form of preprocessor is called the MaskingPreprocessor.
 
 ## Building an AST
 

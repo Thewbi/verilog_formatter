@@ -7,6 +7,16 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.stream.Stream;
 
+/**
+ * MaskingPreprocessor
+ *
+ * If the task is to format a verilog file, then it is necessary to also format the
+ * preprocessor directives. This means the preprocessor directives need to be part
+ * of the formatted source code. This is what sepearates the masking preprocessor
+ * form a standard preprocessor. After a standard preprocessor has been applied to
+ * the source code, the preprocessor statements are gone! The Masking preprocessor
+ * keeps the statements around in masked form.
+ */
 public class MaskingPreprocessor implements Preprocessor {
 
     private static final String PREPROCESSOR_PREFIX = "PREPROCESSOR_";
