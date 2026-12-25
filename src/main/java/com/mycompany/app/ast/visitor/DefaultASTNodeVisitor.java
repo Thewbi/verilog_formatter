@@ -21,7 +21,7 @@ public class DefaultASTNodeVisitor extends BaseASTNodeVisitor {
     @Override
     public void visit(final ModuleDeclaractionASTNode node) {
 
-        System.out.println(node.getClass());
+        // System.out.println(node.getClass());
 
         // name
         moduleDescriptor.name = node.name;
@@ -39,8 +39,11 @@ public class DefaultASTNodeVisitor extends BaseASTNodeVisitor {
                 portASTNode.dataType = dataType;
             }
 
-            System.out.println(portASTNode.portDirection + " " + portASTNode.value + " " + portASTNode.dataType.value
-                    + " " + portASTNode.dataType.rangeExpression.toString());
+            // DEBUG
+            System.out.println(portASTNode.portDirection + " "
+                + portASTNode.value + " "
+                + portASTNode.dataType.value + " "
+                + portASTNode.dataType.rangeExpression.toString());
 
             Port port = new Port();
             moduleDescriptor.ports.add(port);
@@ -50,7 +53,8 @@ public class DefaultASTNodeVisitor extends BaseASTNodeVisitor {
             port.dataType = portASTNode.dataType.value;
             if (portASTNode.dataType.rangeExpression != null) {
 
-                RangeExpressionASTNode rangeExpressionASTNode = (RangeExpressionASTNode) portASTNode.dataType.rangeExpression;
+                RangeExpressionASTNode rangeExpressionASTNode
+                    = (RangeExpressionASTNode) portASTNode.dataType.rangeExpression;
                 port.rangeLeft = rangeExpressionASTNode.left.value;
                 port.rangeRight = rangeExpressionASTNode.right.value;
             }

@@ -3,6 +3,8 @@ package com.mycompany.app;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -22,6 +24,9 @@ import com.mycompany.app.domain.ModuleDescriptor;
 import com.mycompany.app.domain.ModuleDescriptorFactory;
 import com.mycompany.app.preprocessor.MaskingPreprocessor;
 
+import network.NetFactory;
+import network.NetNode;
+import network.SignalNetNode;
 import simulation.EvaluationEvent;
 import simulation.Event;
 import simulation.Region;
@@ -258,92 +263,70 @@ public class App {
         // formatterVisitor.visit(root);
     }
  */
+
     public static void mainSystemVerilog(String[] args) throws IOException {
 
         System.out.println("Lexing ...");
 
         // String file = "src/test/resources/system_verilog_samples/package.sv";
         // String file = "src/test/resources/system_verilog_samples/test_bench.sv";
-        // String file =
-        // "src/test/resources/system_verilog_samples/multistage_mux_4_4bit_comb.sv";
-        // String file =
-        // "src/test/resources/system_verilog_samples/bus_concatenation.sv";
+        // String file = "src/test/resources/system_verilog_samples/multistage_mux_4_4bit_comb.sv";
+        // String file = "src/test/resources/system_verilog_samples/bus_concatenation.sv";
         // String file = "src/test/resources/system_verilog_samples/dff.sv";
         // String file = "src/test/resources/system_verilog_samples/dff_2bit.sv";
         // String file = "src/test/resources/system_verilog_samples/dff_2bit_arrays.sv";
-        // String file =
-        // "src/test/resources/system_verilog_samples/dff_2bit_combined.sv";
+        // String file = "src/test/resources/system_verilog_samples/dff_2bit_combined.sv";
         // String file = "src/test/resources/system_verilog_samples/uart.sv";
-        // String file =
-        // "src/test/resources/system_verilog_samples/package_definition.sv";
-        //String file = "src/test/resources/system_verilog_samples/switch.sv"; // test
-        //String file = "src/test/resources/system_verilog_samples/switch_simplified.sv"; // test
-        // String file =
-        // "src/test/resources/system_verilog_samples/precompiler_conditional_compilation.sv";
+        // String file = "src/test/resources/system_verilog_samples/package_definition.sv";
+        // String file = "src/test/resources/system_verilog_samples/switch.sv"; // test
+        // String file = "src/test/resources/system_verilog_samples/switch_simplified.sv"; // test
+        // String file = "src/test/resources/system_verilog_samples/precompiler_conditional_compilation.sv";
 
         // String file = "src/test/resources/verilog_samples/wire_delay.v";
         // String file = "src/test/resources/verilog_samples/user_defined_primitive.v";
         // String file = "src/test/resources/verilog_samples/uart_top.v";
 
-        //String file = "src/test/resources/system_verilog_samples/uart_2.sv";
+        // String file = "src/test/resources/system_verilog_samples/uart_2.sv";
 
         // String file = "src/test/resources/verilog_samples/wishbone_master.v";
 
-        //String file = "src/test/resources/verilog_samples/range_usage.v";
+        // String file = "src/test/resources/verilog_samples/range_usage.v";
 
-        // String file =
-        // "src/test/resources/system_verilog_samples/harris_single_cycle_riscv_cpu/riscvsingle.sv";
+        // String file = "src/test/resources/system_verilog_samples/harris_single_cycle_riscv_cpu/riscvsingle.sv";
 
-        // String file =
-        // "src/test/resources/system_verilog_samples/if_complex_expression.sv"; // test
+        // String file = "src/test/resources/system_verilog_samples/if_complex_expression.sv"; // test
 
-        // String file =
-        // "src/test/resources/system_verilog_samples/blocking_assignment.sv";
+        // String file = "src/test/resources/system_verilog_samples/blocking_assignment.sv";
 
         // String file = "src/test/resources/system_verilog_samples/initial_block.sv";
-        // String file =
-        // "src/test/resources/system_verilog_samples/initial_block_assignment.sv"; //
-        // test
-        // String file =
-        // "src/test/resources/system_verilog_samples/procedural_timing_delay.sv"; //
-        // test
+        // String file = "src/test/resources/system_verilog_samples/initial_block_assignment.sv"; // test
+        // String file = "src/test/resources/system_verilog_samples/procedural_timing_delay.sv"; // test
 
-        // Next Steps. #10 is not parsed. Checked in antlr lab. delay_or_event_control
-        // is missing
-        // String file =
-        // "src/test/resources/system_verilog_samples/clock_generation.sv"; // test
+        // Next Steps. #10 is not parsed. Checked in antlr lab. delay_or_event_control is missing
+        // String file = "src/test/resources/system_verilog_samples/clock_generation.sv"; // test
 
         // String file = "src/test/resources/system_verilog_samples/rv32i_fetch.sv";
 
-        // String file =
-        // "src/test/resources/system_verilog_samples/module_with_parameters.sv"; //
-        // test
+        // String file = "src/test/resources/system_verilog_samples/module_with_parameters.sv"; // test
 
-        // String file =
-        // "src/test/resources/system_verilog_samples/display.sv";
+        // String file = "src/test/resources/system_verilog_samples/display.sv";
 
-        // String file =
-        // "src/test/resources/system_verilog_samples/harris_single_cycle_riscv_cpu/adder.sv";
-        // // test
-        // String file =
-        // "src/test/resources/system_verilog_samples/harris_single_cycle_riscv_cpu/testbench_adder.sv";
-        // // test
+        // String file = "src/test/resources/system_verilog_samples/harris_single_cycle_riscv_cpu/adder.sv"; // test
+        // String file = "src/test/resources/system_verilog_samples/harris_single_cycle_riscv_cpu/testbench_adder.sv"; // test
 
-        // String file =
-        // "src/test/resources/system_verilog_samples/module_instantiation.sv"; // test
-        // String file =
-        // "src/test/resources/system_verilog_samples/module_with_array_port.sv"; //
-        // test
+        // String file = "src/test/resources/system_verilog_samples/module_instantiation.sv"; // test
+        // String file = "src/test/resources/system_verilog_samples/module_with_array_port.sv"; // test
 
         // todo: expression is missing
-        //String file = "src/test/resources/verilog_samples/module_with_array_parameters.v";
+        // String file = "src/test/resources/verilog_samples/module_with_array_parameters.v";
 
         // String file = "src/test/resources/system_verilog_samples/assign.sv"; // test
 
-        // String file =
-        // "src/test/resources/system_verilog_samples/module_with_local_variable.sv";
+        // String file = "src/test/resources/system_verilog_samples/module_with_local_variable.sv";
 
-        String file = "src/test/resources/system_verilog_samples/SDRAM_controller.sv";
+        // String file = "src/test/resources/system_verilog_samples/SDRAM_controller.sv";
+
+        String file = "src/test/resources/system_verilog_samples/module_muxsim.sv";
 
         System.out.println("File: \"" + file + "\"");
 
@@ -353,14 +336,14 @@ public class App {
         MaskingPreprocessor maskingPreprocessor = new MaskingPreprocessor();
         maskingPreprocessor.process(new File(file), new File(INTERMEDIATE_FILE));
 
-        //
         // Construct AST
+        //
         //
 
         ASTNode rootASTNode = parseSystemVerilogFileToAST(INTERMEDIATE_FILE);
 
-        //
         // Output AST
+        //
         //
 
         boolean outputAST = true;
@@ -376,14 +359,13 @@ public class App {
             System.out.println(stringBuilder.toString());
         }
 
-        boolean constructAST = false;
+        boolean constructAST = true;
         if (constructAST) {
 
-            //
             // Convert the AST of a module into a module descriptor
             //
-
             //
+
             // A module descriptor consists of:
             // -- the module name
             // -- all input and output ports to the module
@@ -395,17 +377,27 @@ public class App {
             // ---- if a module is instantiated within a module, a process for that
             // instantiated module is created
             //
+            //
+
+            // create a large network from gate- and module instantiations
+            NetFactory netFactory = new NetFactory();
+            Map<String, NetNode> net = netFactory.produce(rootASTNode);
+
+            System.out.println("net: " + net);
+            for (Entry<String, NetNode> entry : net.entrySet()) {
+                System.out.println("net.entry: key: " + entry.getKey() + ", value: " + entry.getValue().toString());
+            }
 
             ModuleDescriptorFactory moduleDescriptorFactory = new ModuleDescriptorFactory();
             ModuleDescriptor moduleDescriptor = moduleDescriptorFactory.produce(rootASTNode);
 
-            System.out.println(moduleDescriptor);
+            // System.out.println(moduleDescriptor);
 
-            //
             // Simulation
             //
+            //
 
-            boolean simulation = false;
+            boolean simulation = true;
             if (simulation) {
 
                 System.out.println("");
@@ -431,7 +423,7 @@ public class App {
                             return event;
                         })
                         .forEach(child -> {
-                            // System.out.println(child);
+                            System.out.println(child);
                             timeSlot.activeRegion.eventSet.add(child);
                         });
 
@@ -447,7 +439,6 @@ public class App {
         }
     }
 
-    /**/
     private static ASTNode parseSystemVerilogFileToAST(String file) throws IOException {
 
         final CharStream charStream = CharStreams.fromFileName(file);
@@ -480,7 +471,7 @@ public class App {
 
             SystemVerilogListener printListener = new SystemVerilogListener();
 
-            // Create a generic parse tree walker that can trigger callbacks
+            // create a generic parse tree walker that can trigger callbacks
             final ParseTreeWalker walker = new ParseTreeWalker();
             walker.walk(printListener, root);
 
@@ -489,8 +480,8 @@ public class App {
 
         System.out.println("Parsing done.");
 
-        //
         // Convert ParseTree to AST
+        //
         //
 
         //System.out.println("");
@@ -518,6 +509,7 @@ public class App {
     private static void executeTimeSlot(TimeSlot timeSlot) {
 
         execute_region(timeSlot.preponedRegion);
+
         // TODO
         // execute_region(timeSlot.preActiveRegion);
 
@@ -532,7 +524,9 @@ public class App {
     private static void execute_region(Region region) {
 
         if (region.eventSet.isEmpty()) {
+
             return;
+
         } else {
 
             while (!region.eventSet.isEmpty()) {
@@ -570,12 +564,10 @@ public class App {
                             switch (primaryTfCallASTNode.primaryType) {
 
                                 case DISPLAY:
-                                    primaryTfCallASTNode.execute();
-                                    break;
-
                                 case FINISH:
+                                case MONITOR:
+                                case TIME:
                                     primaryTfCallASTNode.execute();
-                                    break;
 
                                 default:
                                     throw new RuntimeException("Unknown primitive " + primaryTfCallASTNode.primaryType);

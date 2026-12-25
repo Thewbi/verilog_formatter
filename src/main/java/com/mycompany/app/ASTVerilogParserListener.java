@@ -1194,7 +1194,8 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
     public void enterN_input_gate_instance(VerilogParser.N_input_gate_instanceContext ctx) {
         //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
     }
-	@Override public void exitN_input_gate_instance(VerilogParser.N_input_gate_instanceContext ctx) {
+	@Override
+    public void exitN_input_gate_instance(VerilogParser.N_input_gate_instanceContext ctx) {
         //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
         //System.out.println("ExpressionStack: " + expressionStack);
 

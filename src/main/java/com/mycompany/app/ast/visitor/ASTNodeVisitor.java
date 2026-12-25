@@ -9,6 +9,7 @@ import com.mycompany.app.ast.ConditionalStatementASTNode;
 import com.mycompany.app.ast.DataDeclarationASTNode;
 import com.mycompany.app.ast.DataTypeASTNode;
 import com.mycompany.app.ast.ExpressionStatementASTNode;
+import com.mycompany.app.ast.GateInstantiationASTNode;
 import com.mycompany.app.ast.IfStatementASTNode;
 import com.mycompany.app.ast.InstanceASTNode;
 import com.mycompany.app.ast.ListOfPortConnectionsASTNode;
@@ -73,5 +74,7 @@ public interface ASTNodeVisitor {
     public void visit(ProceduralTimingControlStatementASTNode proceduralTimingControlStatementASTNode);
 
     public void visit(VariableAssignmentASTNode variableAssignmentASTNode);
+
+    public void visit(GateInstantiationASTNode gateInstantiationASTNode);
 
 }

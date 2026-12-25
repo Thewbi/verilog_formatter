@@ -32,6 +32,8 @@ public enum GateType {
 
     XNOR,
 
+    NOT,
+
     UNKNOWN;
 
     public static GateType fromString(final String data) {
@@ -49,39 +51,29 @@ public enum GateType {
             return XOR;
         } else if (gateTypeAsString.equalsIgnoreCase("xnor")) {
             return XNOR;
+        } else if (gateTypeAsString.equalsIgnoreCase("not")) {
+            return NOT;
         }
-        // else if (gateTypeAsString.equalsIgnoreCase("nand_3")) {
-        //     return NAND_3;
-        // }
 
         return UNKNOWN;
     }
 
     public static String toString(final GateType data) {
-
         switch (data) {
-
             case AND:
                 return "and";
-
             case NAND:
                 return "nand";
-
             case OR:
                 return "or";
-
             case NOR:
                 return "nor";
-
             case XOR:
                 return "xor";
-
             case XNOR:
                 return "xnor";
-
-            // case NAND_3:
-            //     return "nand_3";
-
+            case NOT:
+                return "not";
             default:
                 return "UNKNOWN";
         }

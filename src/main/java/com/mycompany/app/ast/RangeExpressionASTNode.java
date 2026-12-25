@@ -40,7 +40,7 @@ public class RangeExpressionASTNode extends ExpressionStatementASTNode {
                 stringBuilder.append("  ");
             }
             stringBuilder.append(RangeExpressionSeparatorType.toString(rangeExpressionSeparatorType) + ", \n");
-            
+
             // print right border
             right.printRecursive(stringBuilder, indent + 1);
 
@@ -53,7 +53,7 @@ public class RangeExpressionASTNode extends ExpressionStatementASTNode {
     }
 
     public void visit(ASTNodeVisitor astNodeVisitor) {
-        System.out.println("visit " + this.getClass());
+        // System.out.println("visit " + this.getClass());
         astNodeVisitor.visit(this);
         for (ASTNode child : children) {
             child.visit(astNodeVisitor);

@@ -1,5 +1,7 @@
 package com.mycompany.app;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Stack;
 
 import org.antlr.v4.runtime.ParserRuleContext;
@@ -16,6 +18,8 @@ import com.mycompany.app.ast.ConditionalStatementASTNode;
 import com.mycompany.app.ast.DataDeclarationASTNode;
 import com.mycompany.app.ast.DataTypeASTNode;
 import com.mycompany.app.ast.ExpressionStatementASTNode;
+import com.mycompany.app.ast.GateInstantiationASTNode;
+import com.mycompany.app.ast.GateType;
 import com.mycompany.app.ast.IfStatementASTNode;
 import com.mycompany.app.ast.InstanceASTNode;
 import com.mycompany.app.ast.ListOfPortConnectionsASTNode;
@@ -196,7 +200,6 @@ public class ASTSystemVerilogParserListener extends sv2017ParserBaseListener {
 
         ASTNode variableNamesASTNode = new ASTNode();
         variableNamesASTNode.ctx = ctx;
-
         variableNamesASTNode.value = "variable_declaration";
 
         // connect parent and child
@@ -286,6 +289,158 @@ public class ASTSystemVerilogParserListener extends sv2017ParserBaseListener {
 
         TypedASTNode typedASTNode = (TypedASTNode) currentNode;
         typedASTNode.dataType = dataTypeASTNode;
+    }
+
+    // gate instantiation
+    //
+    //
+
+    @Override
+    public void enterGate_instantiation(sv2017Parser.Gate_instantiationContext ctx) {
+        GateInstantiationASTNode astNode = new GateInstantiationASTNode();
+        astNode.ctx = ctx;
+        astNode.value = "gate_instantiation";
+
+        // connect parent and child
+        currentNode.children.add(astNode);
+        astNode.parent = currentNode;
+
+        // descend - make new node current
+        currentNode = astNode;
+    }
+
+    @Override
+    public void exitGate_instantiation(sv2017Parser.Gate_instantiationContext ctx) {
+        // ascend
+        currentNode = currentNode.parent;
+    }
+
+    // The ANTLR4 SystemVerilog 2017 grammar differentiates between n_input_gatetype and n_output_gatetype because the official IEEE 1800-2017 SystemVerilog BNF specification defines them with different port-list structures and grammatical rules.
+    // In SystemVerilog, built-in logic gate primitives have strict, positional terminal orders rather than named ports, and the direction of the variable-length port list flips depending on the gate category:
+    // * N-Input Gates (n_input_gatetype). These include and, nand, or, nor, xor, and xnor. They always have 1 output followed by 1 or more inputs ((output_terminal, input_terminal {, input_terminal})).
+    // * N-Output Gates (n_output_gatetype). These include buf and not. They always have 1 or more outputs followed by 1 single input ((output_terminal {, output_terminal}, input_terminal)).
+
+    //@Override
+    //public void enterN_output_gatetype(sv2017Parser.N_output_gatetypeContext ctx) { throw new RuntimeException(); }
+
+    @Override
+    public void exitN_output_gatetype(sv2017Parser.N_output_gatetypeContext ctx) {
+        // verilog allows/supports a fixed set of gates to be instantiated
+        GateType gateType = GateType.fromString(ctx.getText());
+        ((GateInstantiationASTNode) currentNode).gateType = gateType;
+    }
+
+    //@Override
+    //public void enterN_input_gatetype(sv2017Parser.N_input_gatetypeContext ctx) { throw new RuntimeException(); }
+
+    @Override
+    public void exitN_input_gatetype(sv2017Parser.N_input_gatetypeContext ctx) {
+        // verilog allows/supports a fixed set of gates to be instantiated
+        GateType gateType = GateType.fromString(ctx.getText());
+        ((GateInstantiationASTNode) currentNode).gateType = gateType;
+    }
+
+    //@Override
+    //public void enterDelay2(sv2017Parser.Delay2Context ctx) { throw new RuntimeException(); }
+
+    @Override
+    public void exitDelay2(sv2017Parser.Delay2Context ctx) {
+        // System.out.println(ctx.getText());
+
+        String delay_text = ctx.getText();
+        if (delay_text.startsWith("#")) {
+            delay_text = delay_text.substring(1);
+        }
+
+        GateInstantiationASTNode gateInstantiationASTNode = (GateInstantiationASTNode) currentNode;
+        gateInstantiationASTNode.delay = Integer.parseInt(delay_text);
+    }
+
+    //@Override
+    //public void enterName_of_instance(sv2017Parser.Name_of_instanceContext ctx) { }
+
+    @Override
+    public void exitName_of_instance(sv2017Parser.Name_of_instanceContext ctx) {
+        GateInstantiationASTNode gateInstantiationASTNode = (GateInstantiationASTNode) currentNode;
+        gateInstantiationASTNode.name = ctx.getText();
+    }
+
+    @Override
+    public void exitN_input_gate_instance(sv2017Parser.N_input_gate_instanceContext ctx) {
+        //System.out.println("[" + ctx.hashCode() + "] " + ctx.getText() + " children: " + ctx.children.size());
+        //System.out.println("ExpressionStack: " + expressionStack);
+
+        int inputCount = ctx.children.size();
+
+        // remove the gate's name
+        inputCount -= 1;
+        // remove brackets
+        inputCount -= 2;
+
+        // erase opening closing bracket, separating commas
+        inputCount = (inputCount / 2);
+
+        // and erase the one output port
+        //inputCount = inputCount - 1;
+
+        GateInstantiationASTNode gateInstantiationASTNode = (GateInstantiationASTNode) currentNode;
+
+        gateInstantiationASTNode.inputCount = inputCount;
+
+        // System.out.println("ExpressionStack: " + expressionStack);
+
+        List<ExpressionStatementASTNode> inverter = new ArrayList<>();
+
+        // parameter are contained in inverse order on the stack
+        for (int i = 0; i < inputCount; i++) {
+            inverter.add(expressionStack.pop());
+        }
+        // invert
+        for (int i = inputCount-1; i >= 0; i--) {
+            gateInstantiationASTNode.inputPorts.add(inverter.get(i));
+        }
+
+        // the output port is contained on the stack last
+        gateInstantiationASTNode.outputPort = expressionStack.pop();
+
+        // System.out.println("ExpressionStack: " + expressionStack);
+    }
+
+	@Override
+    public void exitN_output_gate_instance(sv2017Parser.N_output_gate_instanceContext ctx) {
+
+        int inputCount = ctx.children.size();
+
+        // remove the gate's name
+        inputCount -= 1;
+        // remove brackets
+        inputCount -= 2;
+
+        // erase opening closing bracket, separating commas
+        inputCount = (inputCount / 2);
+
+        // and erase the one output port
+        //inputCount = inputCount - 1;
+
+        GateInstantiationASTNode gateInstantiationASTNode = (GateInstantiationASTNode) currentNode;
+
+        gateInstantiationASTNode.inputCount = inputCount;
+
+        // System.out.println("ExpressionStack: " + expressionStack);
+
+        List<ExpressionStatementASTNode> inverter = new ArrayList<>();
+
+        // parameter are contained in inverse order on the stack
+        for (int i = 0; i < inputCount; i++) {
+            inverter.add(expressionStack.pop());
+        }
+        // invert
+        for (int i = inputCount-1; i >= 0; i--) {
+            gateInstantiationASTNode.inputPorts.add(inverter.get(i));
+        }
+
+        // the output port is contained on the stack last
+        gateInstantiationASTNode.outputPort = expressionStack.pop();
     }
 
     @Override
@@ -903,7 +1058,7 @@ public class ASTSystemVerilogParserListener extends sv2017ParserBaseListener {
 
         ProceduralTimingControlStatementASTNode astNode = new ProceduralTimingControlStatementASTNode();
         astNode.ctx = ctx;
-        astNode.value = "Procedural_timing_control_statement - initial";
+        astNode.value = "procedural_timing_control_statement - initial";
         astNode.initial = true;
 
         // connect parent and child
@@ -926,13 +1081,19 @@ public class ASTSystemVerilogParserListener extends sv2017ParserBaseListener {
 
         PrimaryTfCallASTNode astNode = new PrimaryTfCallASTNode();
         astNode.ctx = ctx;
-        astNode.value = "primitive_stmt - tf call " + ctx.getChild(0).getText();
+        astNode.value = "primitive_stmt - tf call '" + ctx.getChild(0).getText() + "'";
 
         String primaryTfCall = ctx.getChild(0).getText().toLowerCase();
         if (primaryTfCall.contains("$display")) {
             astNode.primaryType = PrimaryType.DISPLAY;
         } else if (primaryTfCall.contains("$finish")) {
             astNode.primaryType = PrimaryType.FINISH;
+        } else if (primaryTfCall.contains("$monitor")) {
+            astNode.primaryType = PrimaryType.MONITOR;
+        } else if (primaryTfCall.contains("$time")) {
+            astNode.primaryType = PrimaryType.TIME;
+        } else {
+            throw new RuntimeException("Unknown call to \"" + primaryTfCall + "\"");
         }
 
         // connect parent and child

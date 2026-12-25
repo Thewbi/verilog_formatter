@@ -5,7 +5,7 @@ import com.mycompany.app.ast.visitor.ASTNodeVisitor;
 public class ParameterPortListASTNode extends ASTNode {
 
     public void visit(ASTNodeVisitor astNodeVisitor) {
-        System.out.println("visit " + this.getClass());
+        // System.out.println("visit " + this.getClass());
         astNodeVisitor.visit(this);
         for (ASTNode child : children) {
             child.visit(astNodeVisitor);

@@ -24,7 +24,6 @@ public class DataTypeASTNode extends ASTNode {
             }
             stringBuilder.append("range-expression: ").append("\n");
             rangeExpression.printRecursive(stringBuilder, indent + 2);
-            //rangeExpression.printRecursive(stringBuilder, 0);
         }
 
         // children
@@ -34,7 +33,7 @@ public class DataTypeASTNode extends ASTNode {
     }
 
     public void visit(ASTNodeVisitor astNodeVisitor) {
-        System.out.println("visit " + this.getClass());
+        // System.out.println("visit " + this.getClass());
         astNodeVisitor.visit(this);
         for (ASTNode child : children) {
             child.visit(astNodeVisitor);
