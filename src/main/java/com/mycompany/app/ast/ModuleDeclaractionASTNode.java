@@ -2,12 +2,17 @@ package com.mycompany.app.ast;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import com.mycompany.app.ast.visitor.ASTNodeVisitor;
+
+import network.NetNode;
 
 public class ModuleDeclaractionASTNode extends ModuleBaseASTNode {
 
     public String name;
+
+    public Map<String, NetNode> net;
 
     public List<PortASTNode> ports = new ArrayList<>();
 

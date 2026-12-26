@@ -9,4 +9,8 @@ public class EvaluationEvent extends Event {
 
     public ProceduralTimingControlStatementASTNode process;
 
+    public String toString() {
+        return "EvaluationEvent> Time: " + time + ", Process " + process;
+    }
+
 }

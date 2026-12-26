@@ -1,10 +1,8 @@
 package com.mycompany.app;
 
-import com.mycompany.app.ast.PortDirection;
-
 /**
  * https://stackoverflow.com/questions/18067571/indexing-vectors-and-arrays-with
- * 
+ *
  * Description and examples can be found in IEEE Std 1800-2017 § 11.5.1
  * "Vector bit-select and part-select addressing". First IEEE appearance is
  * IEEE 1364-2001 (Verilog) § 4.2.1 "Vector bit-select and part-select

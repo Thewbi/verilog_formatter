@@ -3,7 +3,7 @@ package com.mycompany.app.ast;
 import com.mycompany.app.ast.visitor.ASTNodeVisitor;
 
 /**
- * Maybe needs to be renamed to ProceduralTimingControlStatementASTNode
+ *  ProceduralTimingControlStatementASTNode
  */
 public class ProceduralTimingControlStatementASTNode extends ASTNode {
 
@@ -11,6 +11,9 @@ public class ProceduralTimingControlStatementASTNode extends ASTNode {
 
     /** This node is a initial block in a module! */
     public boolean initial;
+
+    /** This is for execution only. This field is not parsed from the system verilog code. */
+    public int instructionIndex;
 
     public void printRecursive(StringBuilder stringBuilder, int indent) {
 

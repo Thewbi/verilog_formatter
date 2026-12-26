@@ -5,6 +5,7 @@ import java.util.Map;
 import com.mycompany.app.ast.ASTNode;
 import com.mycompany.app.ast.DataDeclarationASTNode;
 import com.mycompany.app.ast.DataTypeASTNode;
+import com.mycompany.app.ast.ExpressionStatementASTNode;
 import com.mycompany.app.ast.GateInstantiationASTNode;
 import com.mycompany.app.ast.visitor.BaseASTNodeVisitor;
 
@@ -29,14 +30,33 @@ public class NetASTNodeVisitor extends BaseASTNodeVisitor {
             signalNetNode.dataType = signalDataType;
             signalNetNode.name = signalName;
 
-            nodes.put(signalName, signalNetNode);
+            nodes.put(signalNetNode.name, signalNetNode);
         }
     }
 
     public void visit(GateInstantiationASTNode gateInstantiationASTNode) {
-        System.out.println("GateInstantiationASTNode");
 
-        System.out.println("gateInstantiationASTNode: " + gateInstantiationASTNode);
+        //System.out.println("GateInstantiationASTNode");
+        //System.out.println("gateInstantiationASTNode: " + gateInstantiationASTNode);
+
+        GateNetNode gateNetNode = new GateNetNode();
+        gateNetNode.name = gateInstantiationASTNode.name;
+        gateNetNode.gateType = gateInstantiationASTNode.gateType;
+        gateNetNode.delay = gateInstantiationASTNode.delay;
+
+        nodes.put(gateNetNode.name, gateNetNode);
+
+        for (ExpressionStatementASTNode inputPort : gateInstantiationASTNode.inputPorts) {
+            String signalName = inputPort.value;
+
+            NetNode inputNetNode = nodes.get(signalName);
+            inputNetNode.connectTo(gateNetNode);
+        }
+
+        ExpressionStatementASTNode outputPort = gateInstantiationASTNode.outputPort;
+
+        NetNode downstreamNetNode = nodes.get(outputPort.value);
+        gateNetNode.connectTo(downstreamNetNode);
     }
 
 }

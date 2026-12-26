@@ -18,6 +18,19 @@ module muxSim;
 
 endmodule: muxSim
 
+// 0 a=0,b=0,sel=0,n_sel=1 f1=x f2=x f=x
+// 2 a=0,b=0,sel=0,n_sel=1 f1=0 f2=0 f=x
+// 4 a=0,b=0,sel=0,n_sel=1 f1=0 f2=0 f=0
+// 12 a=1,b=0,sel=0,n_sel=1 f1=0 f2=0 f=0
+// 14 a=1,b=0,sel=0,n_sel=1 f1=1 f2=0 f=0
+// 16 a=1,b=0,sel=0,n_sel=1 f1=1 f2=0 f=1
+
+// Open: https://www.edaplayground.com/
+// Log in so you can execute
+// On the very left, select icarus verilog as a simulator
+// paste the module above into the right window (not into the testbench window)
+// click run
+
 // Step 1
 // Set t=0
 // Set all input signals (a, b, sel, n_sel, f1, f2, f) to value x (= undefined)

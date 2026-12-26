@@ -3,11 +3,13 @@ package com.mycompany.app;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.io.BufferedWriter;
+
+import javax.management.RuntimeErrorException;
+
 import java.io.File;
-import java.io.FileWriter;
 
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
@@ -17,7 +19,6 @@ import org.antlr.v4.runtime.tree.ParseTreeWalker;
 import com.mycompany.app.ast.ASTNode;
 import com.mycompany.app.ast.ModuleDeclaractionASTNode;
 import com.mycompany.app.ast.AssignmentASTNode;
-import com.mycompany.app.ast.ExpressionStatementASTNode;
 import com.mycompany.app.ast.PrimaryTfCallASTNode;
 import com.mycompany.app.ast.ProceduralTimingControlStatementASTNode;
 import com.mycompany.app.domain.ModuleDescriptor;
@@ -26,10 +27,11 @@ import com.mycompany.app.preprocessor.MaskingPreprocessor;
 
 import network.NetFactory;
 import network.NetNode;
-import network.SignalNetNode;
+import simulation.AssignmentEvent;
 import simulation.EvaluationEvent;
 import simulation.Event;
 import simulation.Region;
+import simulation.ResumeEvent;
 import simulation.TimeSlot;
 
 // import verilog.VerilogLexer;
@@ -264,6 +266,8 @@ public class App {
     }
  */
 
+    static int currentTime = 0;
+
     public static void mainSystemVerilog(String[] args) throws IOException {
 
         System.out.println("Lexing ...");
@@ -379,15 +383,6 @@ public class App {
             //
             //
 
-            // create a large network from gate- and module instantiations
-            NetFactory netFactory = new NetFactory();
-            Map<String, NetNode> net = netFactory.produce(rootASTNode);
-
-            System.out.println("net: " + net);
-            for (Entry<String, NetNode> entry : net.entrySet()) {
-                System.out.println("net.entry: key: " + entry.getKey() + ", value: " + entry.getValue().toString());
-            }
-
             ModuleDescriptorFactory moduleDescriptorFactory = new ModuleDescriptorFactory();
             ModuleDescriptor moduleDescriptor = moduleDescriptorFactory.produce(rootASTNode);
 
@@ -404,7 +399,17 @@ public class App {
                 System.out.println("Simulation -----------------------------");
                 System.out.println("");
 
-                ModuleDeclaractionASTNode module = (ModuleDeclaractionASTNode) rootASTNode.children.get(0);
+                // create a large network from gate- and module instantiations
+                NetFactory netFactory = new NetFactory();
+                Map<String, NetNode> net = netFactory.produce(rootASTNode);
+
+                // DEBUG - output the net
+                // debugPrintNet(net);
+
+                ModuleDeclaractionASTNode module
+                    = (ModuleDeclaractionASTNode) rootASTNode.children.get(0);
+
+                module.net = net;
 
                 // TODO when a module is instantiated, create an instance from the
                 // module definition and create a process that wraps that instance
@@ -418,13 +423,21 @@ public class App {
                         .filter(child -> child instanceof ProceduralTimingControlStatementASTNode)
                         .filter(child -> ((ProceduralTimingControlStatementASTNode) child).initial)
                         .map(child -> {
+
+                            // this is the one "initial begin" block
+                            ProceduralTimingControlStatementASTNode procTime
+                                = (ProceduralTimingControlStatementASTNode) child;
+
+                            // create an event which will execute the "initial begin" block at time zero
+                            // the individual steps within the "initial begin" block are executed in?
                             EvaluationEvent event = new EvaluationEvent();
-                            event.process = (ProceduralTimingControlStatementASTNode) child;
+                            event.process = procTime;
+
                             return event;
                         })
                         .forEach(child -> {
                             System.out.println(child);
-                            timeSlot.activeRegion.eventSet.add(child);
+                            timeSlot.activeRegion.eventList.add(child);
                         });
 
                 // System.out.println("a");
@@ -434,8 +447,19 @@ public class App {
                 // execute_time_slot (T);
                 // }
 
-                executeTimeSlot(timeSlot);
+                executeTimeSlot(timeSlot, module);
+
+                System.out.println("end simulation");
             }
+        }
+
+        System.out.println("end");
+    }
+
+    private static void debugPrintNet(Map<String, NetNode> net) {
+        System.out.println("net: " + net);
+        for (Entry<String, NetNode> entry : net.entrySet()) {
+            System.out.println("net.entry: key: " + entry.getKey() + ", value: " + entry.getValue().toString());
         }
     }
 
@@ -506,9 +530,9 @@ public class App {
         return listener.currentNode;
     }
 
-    private static void executeTimeSlot(TimeSlot timeSlot) {
+    private static boolean executeTimeSlot(TimeSlot timeSlot, ModuleDeclaractionASTNode module) {
 
-        execute_region(timeSlot.preponedRegion);
+        execute_region(timeSlot.preponedRegion, module);
 
         // TODO
         // execute_region(timeSlot.preActiveRegion);
@@ -516,73 +540,246 @@ public class App {
         // while (any region in [Active ... Post-Observed] is nonempty) {
         boolean done = false;
         while (!done) {
-            execute_region(timeSlot.activeRegion);
+            boolean result = execute_region(timeSlot.activeRegion, module);
+            if (!result) {
+                return false;
+            }
             done = true;
         }
+
+        return true;
     }
 
-    private static void execute_region(Region region) {
+    /**
+     *
+     * @param region
+     * @param module
+     * @return false if the simulation should abort
+     */
+    private static boolean execute_region(Region region, ModuleDeclaractionASTNode module) {
 
-        if (region.eventSet.isEmpty()) {
+        if (region.eventList.isEmpty()) {
 
-            return;
+            return false;
 
         } else {
 
-            while (!region.eventSet.isEmpty()) {
+            while (!region.eventList.isEmpty()) {
 
                 // consume any event (get it, remove it)
-                Event event = region.eventSet.iterator().next();
-                region.eventSet.remove(event);
+                Event event = region.eventList.iterator().next();
+                region.eventList.remove(event);
+
+                // DEBUG
+                if (currentTime != event.time) {
+                    // System.out.println("[new currentTime]: " + currentTime);
+                }
+
+                currentTime = event.time;
+
+                //System.out.println("EVENT //////////////////////////////////");
+                //System.out.println(event);
+                //System.out.println("////////////////////////////////////////");
 
                 if (event instanceof EvaluationEvent) {
 
                     EvaluationEvent evalEvent = (EvaluationEvent) event;
 
-                    for (ASTNode child : evalEvent.process.children) {
+                    evalEvent.process.instructionIndex = 0;
 
-                        // System.out.println(child);
-
-                        if (child instanceof ProceduralTimingControlStatementASTNode) {
-
-                            ProceduralTimingControlStatementASTNode timingStatement = (ProceduralTimingControlStatementASTNode) child;
-
-                            System.out.println(timingStatement);
-
-                        } else if (child instanceof AssignmentASTNode) {
-
-                            AssignmentASTNode assignmentASTNode = (AssignmentASTNode) child;
-
-                            System.out.println(assignmentASTNode);
-
-                            // TODO insert an update event into the current active region
-
-                        } else if (child instanceof PrimaryTfCallASTNode) {
-
-                            PrimaryTfCallASTNode primaryTfCallASTNode = (PrimaryTfCallASTNode) child;
-
-                            switch (primaryTfCallASTNode.primaryType) {
-
-                                case DISPLAY:
-                                case FINISH:
-                                case MONITOR:
-                                case TIME:
-                                    primaryTfCallASTNode.execute();
-
-                                default:
-                                    throw new RuntimeException("Unknown primitive " + primaryTfCallASTNode.primaryType);
-                            }
-
-                        } else {
-
-                            throw new RuntimeException("No branch for " + child.getClass());
-                        }
-
+                    boolean result = executeProcess(module, region, evalEvent.process);
+                    if (!result) {
+                        return false;
                     }
+
+                } else if (event instanceof AssignmentEvent) {
+
+                    AssignmentEvent assignmentEvent = (AssignmentEvent) event;
+
+                    StringBuilder stringBuilder = new StringBuilder();
+                    assignmentEvent.expression.printRecursive(stringBuilder, 0);
+
+                    // DEBUG
+                    // System.out.println(stringBuilder.toString());
+
+                    String val = stringBuilder.toString().trim();
+                    if (val.startsWith("\"")) {
+                        val.substring(1, val.length()-1);
+                    }
+
+                    NetNode netNode = module.net.get(assignmentEvent.signalName);
+                    List<Event> result = netNode.setValue(currentTime, val);
+
+                    //region.eventList.addAll(result);
+                    for (Event evt : result) {
+                        // need to make individual calls to trigger list sort
+                        region.eventList.add(evt);
+                    }
+
+                } else if (event instanceof ResumeEvent) {
+
+                    ResumeEvent resumeEvent = (ResumeEvent) event;
+                    boolean result = executeProcess(module, region, resumeEvent.process);
+
+                    if (!result) {
+                        return false;
+                    }
+
+                    // throw new RuntimeException("ResumeEvent");
+
+                } else {
+
+                    throw new RuntimeException("Unknown event type!");
+
                 }
             }
         }
 
+        return true;
     }
 
+    /**
+     * Run a process starting from where it left of last until it is paused again
+     * @param process
+     */
+    private static boolean executeProcess(ModuleDeclaractionASTNode module,
+        Region region, ProceduralTimingControlStatementASTNode process) {
+
+        int tempCounter = 0;
+        boolean resumed = false;
+
+        if (process.instructionIndex > 0) {
+            resumed = true;
+        }
+
+        // loop over all children of the "initial begin" or other process
+        for (ASTNode child : process.children) {
+
+            // skip all instruction until the paused instruction is reached again
+            if (tempCounter < process.instructionIndex) {
+                tempCounter++;
+                continue;
+            }
+
+            // System.out.println(child);
+
+            if (child instanceof ProceduralTimingControlStatementASTNode) {
+
+                ProceduralTimingControlStatementASTNode timingStatement
+                    = (ProceduralTimingControlStatementASTNode) child;
+
+                //// DEBUG - print
+                //StringBuilder stringBuilder = new StringBuilder();
+                //timingStatement.printRecursive(stringBuilder, 0);
+                //System.out.println(stringBuilder.toString());
+
+                int time_offset = Integer.parseInt(timingStatement.expression.value);
+                if (!resumed && (time_offset > 0)) {
+
+                    // pause the process unti the time has come to execute the delayed statement
+
+                    int time = currentTime;
+                    if (!resumed) {
+                        time += time_offset;
+                    }
+
+                    ResumeEvent resumeEvent = new ResumeEvent();
+                    resumeEvent.time = time;
+                    resumeEvent.process = process;
+
+                    region.eventList.add(resumeEvent);
+
+                    // abort executing the process since it is paused
+                    return true;
+
+                } else {
+
+                    resumed = false;
+
+                    // insert an event for this statement
+
+                    ASTNode child_0 = timingStatement.children.get(0);
+                    // System.out.println(child_0.toString());
+                    if (child_0 instanceof AssignmentASTNode) {
+
+                        AssignmentASTNode assignmentASTNode = (AssignmentASTNode) child_0;
+
+                        AssignmentEvent assignmentEvent = new AssignmentEvent();
+                        assignmentEvent.signalName = assignmentASTNode.target.value;
+                        assignmentEvent.expression = assignmentASTNode.expression;
+                        assignmentEvent.time = currentTime;
+
+                        region.eventList.add(assignmentEvent);
+
+                    } else if (child_0 instanceof PrimaryTfCallASTNode) {
+
+                        boolean result = executeTf(module, (PrimaryTfCallASTNode) child_0);
+                        if (!result) {
+                            return false;
+                        }
+
+                    } else {
+
+                        throw new RuntimeException();
+
+                    }
+
+                    // process will continue at the next instruction
+                    process.instructionIndex++;
+                    tempCounter++;
+                }
+
+            } else if (child instanceof AssignmentASTNode) {
+
+                AssignmentASTNode assignmentASTNode = (AssignmentASTNode) child;
+
+                // System.out.println(assignmentASTNode);
+
+                // TODO insert an update event into the current active region
+                // asdf
+
+                AssignmentEvent assignmentEvent = new AssignmentEvent();
+                assignmentEvent.signalName = assignmentASTNode.target.value;
+                assignmentEvent.expression = assignmentASTNode.expression;
+                assignmentEvent.time = currentTime;
+
+                region.eventList.add(assignmentEvent);
+
+                // process will continue at the next instruction
+                process.instructionIndex++;
+                tempCounter++;
+
+            } else if (child instanceof PrimaryTfCallASTNode) {
+
+                PrimaryTfCallASTNode primaryTfCallASTNode = (PrimaryTfCallASTNode) child;
+
+                executeTf(module, primaryTfCallASTNode);
+
+                // process will continue at the next instruction
+                process.instructionIndex++;
+                tempCounter++;
+
+            } else {
+
+                throw new RuntimeException("No branch for " + child.getClass());
+            }
+
+        }
+
+        return true;
+    }
+
+    private static boolean executeTf(ModuleDeclaractionASTNode module,
+        PrimaryTfCallASTNode primaryTfCallASTNode) {
+
+        switch (primaryTfCallASTNode.primaryType) {
+            case DISPLAY:
+            case FINISH:
+            case MONITOR:
+            case TIME:
+                return primaryTfCallASTNode.execute(module);
+            default:
+                throw new RuntimeException("Unknown primitive " + primaryTfCallASTNode.primaryType);
+        }
+    }
 }

@@ -44,7 +44,7 @@ public class ASTVerilogParserListener extends VerilogParserBaseListener {
 
     public List<ModuleDeclaractionASTNode> moduleDeclarations = new ArrayList<>();
 
-    private List<RegisterExpressionASTNode> registerExpressionList = new ArrayList();
+    private List<RegisterExpressionASTNode> registerExpressionList = new ArrayList<>();
 
     // private VariableDeclarationType variableDeclarationType = VariableDeclarationType.UNKNOWN;
 
